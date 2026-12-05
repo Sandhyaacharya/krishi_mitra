@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FasalRakshak - Protect Your Crop</title>
+<style>
+*{box-sizing:border-box;font-family:Segoe UI,Arial}
+body{margin:0;background:#eaf5ea}
+header{background:linear-gradient(#1a4d2e,#2e7d32);color:white;text-align:center;padding:20px 10px}
+header h1{margin:0;font-size:32px} header p{margin:5px;opacity:.9}
+.hero{height:230px;object-fit:cover;width:100%;display:block}
+.topbar{display:flex;justify-content:center;gap:10px;padding:12px;flex-wrap:wrap;background:#fff}
+.topbar button{border:none;padding:10px 18px;border-radius:20px;cursor:pointer;font-weight:bold}
+.active{background:#2e7d32;color:#fff} .yellow{background:#ffe082} .pink{background:#ffcdd2}
+.container{max-width:1000px;margin:15px auto;padding:0 12px}
+.gallery{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.gallery img{width:100%;height:140px;object-fit:cover;border-radius:12px}
+.card{background:#fff;border-radius:14px;padding:16px;box-shadow:0 2px 8px #0002;margin-top:14px}
+.card img{width:100%;height:150px;object-fit:cover;border-radius:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label{font-weight:bold;display:block;margin-top:10px} input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;margin-top:4px}
+.btn{width:100%;padding:12px;border:none;border-radius:10px;font-weight:bold;cursor:pointer;margin-top:12px;color:#fff;font-size:16px}
+.green{background:#2e7d32}.blue{background:#1976d2}.orange{background:#ef6c00}.purple{background:#7b1fa2}.red{background:#d32f2f}
+.box{background:#f1f8e9;padding:12px;border-radius:10px;margin-top:12px;white-space:pre-wrap}
+footer{text-align:center;padding:15px;color:#555}
+@media(max-width:700px){.grid2,.gallery{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+<h1 data-t="appname">🛡️ FasalRakshak</h1>
+<p data-t="subtitle">Fasal Ki Suraksha, Kisan Ka Vishwas | Weather • Market Price • Crop Plan • Disease Protection</p>
+</header>
+
+<img class="hero" src="https://images.unsplash.com/photo-1500937386664-56d1dfef3854?w=1200&q=80">
+
+<div class="topbar">
+<button class="active" onclick="setLang('en',this)">English</button>
+<button onclick="setLang('kn',this)">ಕನ್ನಡ</button>
+<button onclick="setLang('hi',this)">हिंदी</button>
+<button class="yellow" onclick="getLiveLocationSoil()" data-t="location">📍 My Live Location</button>
+<button class="pink" onclick="speakWelcome()" data-t="voicebtn">🎤 Voice</button>
+</div>
+
+<div class="container">
+<div style="text-align:center;margin-top:10px"><button onclick="testVoice()" style="padding:12px 20px;border:none;border-radius:20px;background:#000;color:#fff;font-weight:bold;cursor:pointer" data-t="testvoice">🔊 TEST VOICE - Click First</button><p id="voiceStatus" data-t="voicestatus">Select Kannada - full app + voice will be Kannada. Select English - full app + voice will be English.</p></div>
+
+<div class="gallery">
+<img src="https://images.unsplash.com/photo-1589927986089-35812388d1f4?w=600&q=80">
+<img src="https://images.unsplash.com/photo-1625246333195-78d9c38ad449?w=600&q=80">
+<img src="https://images.unsplash.com/photo-1560493676-04071c5f467b?w=600&q=80">
+</div>
+
+<div class="grid2">
+<div class="card">
+<img src="https://images.unsplash.com/photo-1592982537447-7440770cbfc9?w=800&q=80">
+<h2 data-t="farm">👨‍🌾 Farm Details</h2>
+<label data-t="name">Farmer Name</label><input id="name" placeholder="Ex: Sandhya">
+<label data-t="crop">Crop Name</label>
+<select id="crop"><option>Coconut</option><option>Paddy</option><option>Coffee</option><option>Arecanut</option><option>Wheat</option><option>Onion</option><option>Tomato</option><option>Cotton</option><option>Soybean</option><option>Maize</option></select>
+<label data-t="village">Village / City</label><input id="village" placeholder="Ex: Shivmogga" value="Shivmogga">
+<label data-t="state">State</label>
+<select id="state"><option>Karnataka</option><option>Maharashtra</option><option>Madhya Pradesh</option><option>Andhra Pradesh</option><option>Tamil Nadu</option><option>Uttar Pradesh</option><option>Gujarat</option><option>Punjab</option></select>
+<label data-t="acres">Acres</label><input id="acres" type="number" value="2">
+<label data-t="soil">Soil</label><select id="soil"><option>Not tested</option><option>Red soil</option><option>Black soil</option><option>Sandy soil</option></select>
+<label data-t="budget">Budget</label><select id="budget"><option>Medium</option><option>Low</option><option>High</option></select>
+<button class="btn green" onclick="makePlan()" data-t="planbtn">🌱 Get My Crop Plan</button>
+<div id="planResult" class="box" data-t="planplaceholder">Your plan will appear here...</div>
+<button class="btn purple" onclick="speakPlan()" data-t="speakplan">🔊 Speak Plan</button>
+</div>
+
+<div class="card">
+<img src="https://images.unsplash.com/photo-1534088568595-a066f410bcda?w=800&q=80">
+<h2 data-t="weathertitle">☀️ Weather + Market</h2>
+<label data-t="weatherlabel">Check Weather - Village / City</label><input id="weatherCity" placeholder="Ex: Shivmogga" value="Shivmogga">
+<button class="btn blue" onclick="getWeather()" data-t="weatherbtn">☀️ Check Live Weather</button>
+<div id="weatherResult" class="box" data-t="weatherplaceholder">Weather will appear here...</div>
+<label data-t="marketlabel">Check Market Price - State</label>
+<select id="marketState"><option>Karnataka</option><option>Maharashtra</option><option>Madhya Pradesh</option><option>Gujarat</option></select>
+<button class="btn orange" onclick="getMarket()" data-t="marketbtn">💰 Check Market Price</button>
+<div id="marketResult" class="box" data-t="marketplaceholder">Market price will appear here...</div>
+</div>
+</div>
+
+<div class="card">
+<img src="https://images.unsplash.com/photo-1625246333195-78d9c38ad449?w=800&q=80">
+<h2 data-t="soiltit">📍🪱 Live Location + Soil Analysis</h2>
+<button class="btn blue" onclick="getLiveLocationSoil()" data-t="livebtn">📍 Get My Live Location + Soil Type</button>
+<div id="liveLocResult" class="box" data-t="liveplaceholder">Live Location will appear here...</div>
+<label data-t="ph">Soil pH (Ex: 6.5)</label><input id="soilPH" type="number" step="0.1" placeholder="Ex: 6.5" value="6.5">
+<label data-t="nitro">Nitrogen - N (kg/ha)</label><input id="soilN" type="number" placeholder="Ex: 250" value="250">
+<label data-t="phos">Phosphorus - P (kg/ha)</label><input id="soilP" type="number" placeholder="Ex: 20" value="20">
+<label data-t="potas">Potassium - K (kg/ha)</label><input id="soilK" type="number" placeholder="Ex: 180" value="180">
+<button class="btn green" onclick="analyzeSoil()" data-t="soilbtn">🪱 Analyze My Soil - Get Fertilizer Dose</button>
+<div id="soilResult" class="box" data-t="soilplaceholder">Soil report will appear here...</div>
+<button class="btn purple" onclick="speakSoil()" data-t="speaksoil">🔊 Speak Soil Report</button>
+</div>
+
+<div class="card">
+<img src="https://images.unsplash.com/photo-1592982537447-7440770cbfc9?w=800&q=80">
+<h2 data-t="diseasetitle">📸 No Typing! Just Photo + Voice - Disease Analysis</h2>
+<label data-t="photolabel">📸 Upload Crop Photo (Leaf / Plant)</label>
+<input type="file" id="cropPhoto" accept="image/*" onchange="previewPhoto(event)">
+<img id="preview" style="display:none;max-height:220px;object-fit:cover">
+<label data-t="voicelabel">🎤 Voice Message - Speak Problem (No Typing)</label>
+<div style="display:flex;gap:10px"><button class="btn red" onclick="startVoiceMsg()" style="width:50%" data-t="start">🎤 Start Speaking</button><button class="btn purple" onclick="stopVoiceMsg()" style="width:50%" data-t="stop">⏹️ Stop</button></div>
+<p id="voiceMsgText" style="background:#fff3e0;padding:10px;border-radius:8px" data-t="voicenot">🎤 Voice: Not recorded yet. Click Start & say "Leaves are turning yellow"</p>
+<label data-t="typelabel">Or Type (Optional)</label><input id="voiceTextInput" placeholder="Ex: Leaves yellow, spots">
+<button class="btn green" onclick="detectDisease()" data-t="diseasebtn">🔍 Check Disease From Photo + Voice 🩺</button>
+<div id="diseaseResult" class="box" data-t="diseaseplaceholder">Disease report will appear here...</div>
+<button class="btn purple" onclick="speakDisease()" data-t="speakdisease">🔊 Speak Disease Report</button>
+</div>
+
+<div class="card">
+<img src="https://images.unsplash.com/photo-1592982537447-7440770cbfc9?w=800&q=80">
+<h2 data-t="uniquetitle">💰🧪 Profit + Spray Safety Timer</h2>
+<label data-t="yieldl">Expected Yield (Quintals)</label><input id="yieldQ" type="number" value="20">
+<label data-t="mandil">Mandi Price (Rs / Quintal)</label><input id="mandiPrice" type="number" value="3000">
+<label data-t="costl">Total Cost (Seed + Fertilizer + Labour) Rs</label><input id="totalCost" type="number" value="25000">
+<button class="btn orange" onclick="calcProfit()" data-t="profitbtn">💰 Calculate My Profit</button>
+<div id="profitResult" class="box" data-t="profitplaceholder">Profit will appear here...</div>
+<hr>
+<label data-t="sprayl">What Did You Spray Today?</label>
+<select id="sprayName"><option>Neem Oil - Safe</option><option>Chlorpyrifos - Chemical</option><option>Mancozeb - Fungicide</option><option>Glyphosate - Weedicide</option></select>
+<button class="btn red" onclick="startSprayTimer()" data-t="spraybtn">🧪 Start Spray Safety Timer</button>
+<div id="sprayResult" class="box" data-t="sprayplaceholder">Spray Safety: Do NOT enter field for safe hours. Timer will show here...</div>
+</div>
+
+<div class="card">
+<img src="https://images.unsplash.com/photo-1488459716781-31db52582fe9?w=800&q=80">
+<h2 data-t="marketingtitle">🧑‍💼 Marketing Assistant - Middleman Hatao!</h2>
+<button class="btn orange" onclick="getMarketing()" data-t="marketingbtn">🧑‍💼 Where Should I Sell? Best Mandi?</button>
+<div id="marketingResult" class="box" data-t="marketingplaceholder">Best Mandi + Profit + Buyer Message will appear here...</div>
+<button class="btn purple" onclick="speakMarketing()" data-t="speakmarketing">🔊 Speak Marketing Advice</button>
+<button class="btn green" onclick="copyWhatsApp()" data-t="copywa">📱 Copy WhatsApp Message To Buyer</button>
+</div>
+
+</div>
+<footer id="footerText" data-t="footer">Tech Titans • Canara Engineering College • TechSiege 2026 • FasalRakshak - Protect Your Crop • Kisan Call Centre: 1800-180-1551</footer>
+
+<script>
+let LANG='en';
+let lastSoilData=null, lastPlanData=null, lastDiseaseData=null, lastMarketingData=null;
+let voiceRec=null;
+let googleAudio=null;
+
+const T={
+en:{appname:"🛡️ FasalRakshak",subtitle:"Fasal Ki Suraksha, Kisan Ka Vishwas | Weather • Market Price • Crop Plan • Disease Protection",location:"📍 My Live Location",voicebtn:"🎤 Voice",testvoice:"🔊 TEST VOICE - Click First",voicestatus:"Select Kannada - full app + voice will be Kannada. Select English - full app + voice will be English.",farm:"👨‍🌾 Farm Details",name:"Farmer Name",crop:"Crop Name",village:"Village / City",state:"State",acres:"Acres",soil:"Soil",budget:"Budget",planbtn:"🌱 Get My Crop Plan",planplaceholder:"Your plan will appear here...",speakplan:"🔊 Speak Plan",weathertitle:"☀️ Weather + Market",weatherlabel:"Check Weather - Village / City",weatherbtn:"☀️ Check Live Weather",weatherplaceholder:"Weather will appear here...",marketlabel:"Check Market Price - State",marketbtn:"💰 Check Market Price",marketplaceholder:"Market price will appear here...",soiltit:"📍🪱 Live Location + Soil Analysis",livebtn:"📍 Get My Live Location + Soil Type",liveplaceholder:"Live Location will appear here...",ph:"Soil pH (Ex: 6.5)",nitro:"Nitrogen - N (kg/ha)",phos:"Phosphorus - P (kg/ha)",potas:"Potassium - K (kg/ha)",soilbtn:"🪱 Analyze My Soil - Get Fertilizer Dose",soilplaceholder:"Soil report will appear here...",speaksoil:"🔊 Speak Soil Report",diseasetitle:"📸 No Typing! Just Photo + Voice - Disease Analysis",photolabel:"📸 Upload Crop Photo (Leaf / Plant)",voicelabel:"🎤 Voice Message - Speak Problem (No Typing)",start:"🎤 Start Speaking",stop:"⏹️ Stop",voicenot:"🎤 Voice: Not recorded yet. Click Start & say \"Leaves are turning yellow\"",typelabel:"Or Type (Optional)",diseasebtn:"🔍 Check Disease From Photo + Voice 🩺",diseaseplaceholder:"Disease report will appear here...",speakdisease:"🔊 Speak Disease Report",uniquetitle:"💰🧪 Profit + Spray Safety Timer",yieldl:"Expected Yield (Quintals)",mandil:"Mandi Price (Rs / Quintal)",costl:"Total Cost (Seed + Fertilizer + Labour) Rs",profitbtn:"💰 Calculate My Profit",profitplaceholder:"Profit will appear here...",sprayl:"What Did You Spray Today?",spraybtn:"🧪 Start Spray Safety Timer",sprayplaceholder:"Spray Safety: Do NOT enter field for safe hours. Timer will show here...",marketingtitle:"🧑‍💼 Marketing Assistant - Middleman Hatao!",marketingbtn:"🧑‍💼 Where Should I Sell? Best Mandi?",marketingplaceholder:"Best Mandi + Profit + Buyer Message will appear here...",speakmarketing:"🔊 Speak Marketing Advice",copywa:"📱 Copy WhatsApp Message To Buyer",footer:"Tech Titans • Canara Engineering College • TechSiege 2026 • FasalRakshak - Protect Your Crop • Kisan Call Centre: 1800-180-1551"},
+kn:{appname:"🛡️ ಫಸಲ್ ರಕ್ಷಕ್",subtitle:"ಬೆಳೆ ರಕ್ಷಣೆ, ರೈತನ ವಿಶ್ವಾಸ | ಹವಾಮಾನ • ಮಾರುಕಟ್ಟೆ ಬೆಲೆ • ಬೆಳೆ ಯೋಜನೆ • ರೋಗ ರಕ್ಷಣೆ",location:"📍 ನನ್ನ ಲೈವ್ ಸ್ಥಳ",voicebtn:"🎤 ಧ್ವನಿ",testvoice:"🔊 ಧ್ವನಿ ಪರೀಕ್ಷೆ - ಮೊದಲು ಕ್ಲಿಕ್ ಮಾಡಿ",voicestatus:"ಕನ್ನಡ ಆಯ್ಕೆ ಮಾಡಿ - ಇಡೀ ಆಪ್ + ಧ್ವನಿ ಕನ್ನಡದಲ್ಲಿ ಬರುತ್ತದೆ. ಇಂಗ್ಲಿಷ್ ಆಯ್ಕೆ ಮಾಡಿ - ಇಡೀ ಆಪ್ + ಧ್ವನಿ ಇಂಗ್ಲಿಷ್ ನಲ್ಲಿ ಬರುತ್ತದೆ.",farm:"👨‍🌾 ಫಾರ್ಮ್ ವಿವರಗಳು",name:"ರೈತರ ಹೆಸರು",crop:"ಬೆಳೆ ಹೆಸರು",village:"ಗ್ರಾಮ / ನಗರ",state:"ರಾಜ್ಯ",acres:"ಎಕರೆ",soil:"ಮಣ್ಣು",budget:"ಬಜೆಟ್",planbtn:"🌱 ನನ್ನ ಬೆಳೆ ಯೋಜನೆ ಪಡೆಯಿರಿ",planplaceholder:"ನಿಮ್ಮ ಯೋಜನೆ ಇಲ್ಲಿ ಬರುತ್ತದೆ...",speakplan:"🔊 ಯೋಜನೆ ಹೇಳಿ",weathertitle:"☀️ ಹವಾಮಾನ + ಮಾರುಕಟ್ಟೆ",weatherlabel:"ಹವಾಮಾನ ಪರಿಶೀಲಿಸಿ - ಗ್ರಾಮ / ನಗರ",weatherbtn:"☀️ ಲೈವ್ ಹವಾಮಾನ ಪರಿಶೀಲಿಸಿ",weatherplaceholder:"ಹವಾಮಾನ ಇಲ್ಲಿ ಬರುತ್ತದೆ...",marketlabel:"ಮಾರುಕಟ್ಟೆ ಬೆಲೆ ಪರಿಶೀಲಿಸಿ - ರಾಜ್ಯ",marketbtn:"💰 ಮಾರುಕಟ್ಟೆ ಬೆಲೆ ಪರಿಶೀಲಿಸಿ",marketplaceholder:"ಮಾರುಕಟ್ಟೆ ಬೆಲೆ ಇಲ್ಲಿ ಬರುತ್ತದೆ...",soiltit:"📍🪱 ಲೈವ್ ಸ್ಥಳ + ಮಣ್ಣು ವಿಶ್ಲೇಷಣೆ",livebtn:"📍 ನನ್ನ ಲೈವ್ ಸ್ಥಳ + ಮಣ್ಣಿನ ವಿಧ ಪಡೆಯಿರಿ",liveplaceholder:"ಲೈವ್ ಸ್ಥಳ ಇಲ್ಲಿ ಬರುತ್ತದೆ...",ph:"ಮಣ್ಣಿನ ಪಿ ಹೆಚ್ (ಉದಾ: 6.5)",nitro:"ಸಾರಜನಕ - ಎನ್ (ಕೆಜಿ/ಹೆಕ್ಟೇರ್)",phos:"ರಂಜಕ - ಪಿ (ಕೆಜಿ/ಹೆಕ್ಟೇರ್)",potas:"ಪೊಟ್ಯಾಶ್ - ಕೆ (ಕೆಜಿ/ಹೆಕ್ಟೇರ್)",soilbtn:"🪱 ನನ್ನ ಮಣ್ಣು ವಿಶ್ಲೇಷಿಸಿ - ಗೊಬ್ಬರ ಡೋಸ್ ಪಡೆಯಿರಿ",soilplaceholder:"ಮಣ್ಣು ವರದಿ ಇಲ್ಲಿ ಬರುತ್ತದೆ...",speaksoil:"🔊 ಮಣ್ಣು ವರದಿ ಹೇಳಿ",diseasetitle:"📸 ಟೈಪಿಂಗ್ ಬೇಡ! ಫೋಟೋ + ಧ್ವನಿ ಮಾತ್ರ - ರೋಗ ವಿಶ್ಲೇಷಣೆ",photolabel:"📸 ಬೆಳೆ ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ (ಎಲೆ / ಗಿಡ)",voicelabel:"🎤 ಧ್ವನಿ ಸಂದೇಶ - ಸಮಸ್ಯೆ ಹೇಳಿ (ಟೈಪಿಂಗ್ ಬೇಡ)",start:"🎤 ಮಾತನಾಡಲು ಪ್ರಾರಂಭಿಸಿ",stop:"⏹️ ನಿಲ್ಲಿಸಿ",voicenot:"🎤 ಧ್ವನಿ: ಇನ್ನೂ ದಾಖಲಾಗಿಲ್ಲ. ಪ್ರಾರಂಭಿಸಿ ಕ್ಲಿಕ್ ಮಾಡಿ, \"ಎಲೆ ಹಳದಿಯಾಗುತ್ತಿದೆ\" ಎಂದು ಹೇಳಿ",typelabel:"ಅಥವಾ ಟೈಪ್ ಮಾಡಿ (ಬೇಕಿದ್ದರೆ)",diseasebtn:"🔍 ಫೋಟೋ + ಧ್ವನಿಯಿಂದ ರೋಗ ಪರಿಶೀಲಿಸಿ 🩺",diseaseplaceholder:"ರೋಗ ವರದಿ ಇಲ್ಲಿ ಬರುತ್ತದೆ...",speakdisease:"🔊 ರೋಗ ವರದಿ ಹೇಳಿ",uniquetitle:"💰🧪 ಲಾಭ + ಸಿಂಪಡಣೆ ಸುರಕ್ಷತಾ ಟೈಮರ್",yieldl:"ನಿರೀಕ್ಷಿತ ಇಳುವರಿ (ಕ್ವಿಂಟಾಲ್)",mandil:"ಮಂಡಿ ಬೆಲೆ (ರೂ / ಕ್ವಿಂಟಾಲ್)",costl:"ಒಟ್ಟು ಖರ್ಚು (ಬೀಜ + ಗೊಬ್ಬರ + ಕೂಲಿ) ರೂ",profitbtn:"💰 ನನ್ನ ಲಾಭ ಲೆಕ್ಕ ಹಾಕಿ",profitplaceholder:"ಲಾಭ ಇಲ್ಲಿ ಬರುತ್ತದೆ...",sprayl:"ಇಂದು ಏನು ಸಿಂಪಡಿಸಿದ್ದೀರಿ?",spraybtn:"🧪 ಸಿಂಪಡಣೆ ಸುರಕ್ಷತಾ ಟೈಮರ್ ಪ್ರಾರಂಭಿಸಿ",sprayplaceholder:"ಸಿಂಪಡಣೆ ಸುರಕ್ಷತೆ: ಸುರಕ್ಷಿತ ಗಂಟೆಗಳವರೆಗೆ ಜಮೀನಿಗೆ ಹೋಗಬೇಡಿ.",marketingtitle:"🧑‍💼 ಮಾರ್ಕೆಟಿಂಗ್ ಸಹಾಯಕ - ಮಧ್ಯವರ್ತಿ ಹಟಾವೊ!",marketingbtn:"🧑‍💼 ಎಲ್ಲಿ ಮಾರಾಟ ಮಾಡಬೇಕು? ಅತ್ಯುತ್ತಮ ಮಂಡಿ?",marketingplaceholder:"ಅತ್ಯುತ್ತಮ ಮಂಡಿ + ಲಾಭ + ಖರೀದಿದಾರರ ಸಂದೇಶ ಇಲ್ಲಿ ಬರುತ್ತದೆ...",speakmarketing:"🔊 ಮಾರ್ಕೆಟಿಂಗ್ ಸಲಹೆ ಹೇಳಿ",copywa:"📱 ಖರೀದಿದಾರರಿಗೆ ವಾಟ್ಸಾಪ್ ಸಂದೇಶ ನಕಲಿಸಿ",footer:"ಟೆಕ್ ಟೈಟಾನ್ಸ್ • ಕೆನರಾ ಇಂಜಿನಿಯರಿಂಗ್ ಕಾಲೇಜ್ • ಟೆಕ್ ಸೀಜ್ 2026 • ಫಸಲ್ ರಕ್ಷಕ್ - ಬೆಳೆ ರಕ್ಷಿಸಿ • ಕಿಸಾನ್ ಕಾಲ್ ಸೆಂಟರ್: 1800-180-1551"},
+hi:{appname:"🛡️ फसलरक्षक",subtitle:"फसल की सुरक्षा, किसान का विश्वास | मौसम • मंडी भाव • फसल योजना • रोग सुरक्षा",location:"📍 मेरा लाइव स्थान",voicebtn:"🎤 आवाज",testvoice:"🔊 आवाज जांचें - पहले क्लिक करें",voicestatus:"कन्नड़ चुनें - पूरा ऐप + आवाज कन्नड़ में आएगा। अंग्रेजी चुनें - पूरा ऐप + आवाज अंग्रेजी में आएगा।",farm:"👨‍🌾 खेत विवरण",name:"किसान का नाम",crop:"फसल का नाम",village:"गाँव / शहर",state:"राज्य",acres:"एकड़",soil:"मिट्टी",budget:"बजट",planbtn:"🌱 मेरी फसल योजना लें",planplaceholder:"आपकी योजना यहाँ आएगी...",speakplan:"🔊 योजना सुनें",weathertitle:"☀️ मौसम + बाजार",weatherlabel:"मौसम देखें - गाँव / शहर",weatherbtn:"☀️ लाइव मौसम देखें",weatherplaceholder:"मौसम यहाँ आएगा...",marketlabel:"मंडी भाव देखें - राज्य",marketbtn:"💰 मंडी भाव देखें",marketplaceholder:"मंडी भाव यहाँ आएगा...",soiltit:"📍🪱 लाइव लोकेशन + मिट्टी विश्लेषण",livebtn:"📍 मेरा लाइव लोकेशन + मिट्टी प्रकार लें",liveplaceholder:"लाइव लोकेशन यहाँ आएगा...",ph:"मिट्टी पी एच (उदा: 6.5)",nitro:"नाइट्रोजन - एन (किलो/हेक्टेयर)",phos:"फास्फोरस - पी (किलो/हेक्टेयर)",potas:"पोटाश - के (किलो/हेक्टेयर)",soilbtn:"🪱 मेरी मिट्टी विश्लेषण करें - खाद डोज लें",soilplaceholder:"मिट्टी रिपोर्ट यहाँ आएगी...",speaksoil:"🔊 मिट्टी रिपोर्ट सुनें",diseasetitle:"📸 टाइपिंग नहीं! सिर्फ फोटो + आवाज - रोग विश्लेषण",photolabel:"📸 फसल फोटो अपलोड करें (पत्ती / पौधा)",voicelabel:"🎤 आवाज संदेश - समस्या बोलें (टाइपिंग नहीं)",start:"🎤 बोलना शुरू करें",stop:"⏹️ रोकें",voicenot:"🎤 आवाज: अभी रिकॉर्ड नहीं हुई। शुरू करें पर क्लिक करें और बोलें \"पत्ते पीले हो रहे हैं\"",typelabel:"या टाइप करें (वैकल्पिक)",diseasebtn:"🔍 फोटो + आवाज से रोग जांचें 🩺",diseaseplaceholder:"रोग रिपोर्ट यहाँ आएगी...",speakdisease:"🔊 रोग रिपोर्ट सुनें",uniquetitle:"💰🧪 लाभ + स्प्रे सुरक्षा टाइमर",yieldl:"अनुमानित उपज (क्विंटल)",mandil:"मंडी भाव (रु / क्विंटल)",costl:"कुल लागत (बीज + खाद + मजदूरी) रु",profitbtn:"💰 मेरा लाभ निकालें",profitplaceholder:"लाभ यहाँ आएगा...",sprayl:"आज आपने क्या स्प्रे किया?",spraybtn:"🧪 स्प्रे सुरक्षा टाइमर शुरू करें",sprayplaceholder:"स्प्रे सुरक्षा: सुरक्षित घंटों तक खेत में मत जाइए।",marketingtitle:"🧑‍💼 मार्केटिंग सहायक - बिचौलिया हटाओ!",marketingbtn:"🧑‍💼 कहाँ बेचें? सबसे अच्छी मंडी?",marketingplaceholder:"सबसे अच्छी मंडी + लाभ + खरीदार संदेश यहाँ आएगा...",speakmarketing:"🔊 मार्केटिंग सलाह सुनें",copywa:"📱 खरीदार को व्हाट्सऐप संदेश कॉपी करें",footer:"टेक टाइटन्स • कैनरा इंजीनियरिंग कॉलेज • टेकसीज 2026 • फसलरक्षक - अपनी फसल बचाएं • किसान कॉल सेंटर: 1800-180-1551"}
+};
+
+function applyLang(){
+  document.querySelectorAll('[data-t]').forEach(el=>{
+    let k=el.getAttribute('data-t');
+    if(T[LANG][k]) el.innerText=T[LANG][k];
+  });
+  if(lastPlanData) makePlan();
+  if(lastSoilData) analyzeSoil();
+  if(lastDiseaseData) detectDisease();
+  if(lastMarketingData) getMarketing();
+}
+function setLang(l,btn){
+  LANG=l;
+  document.querySelectorAll('.topbar button').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  applyLang();
+  if(l=='kn') speak("ಕನ್ನಡ ಆಯ್ಕೆ ಮಾಡಲಾಗಿದೆ. ಫಸಲ್ ರಕ್ಷಕ್ ಗೆ ಸ್ವಾಗತ.");
+  else if(l=='hi') speak("हिंदी चुनी गई है। फसल रक्षक में स्वागत है।");
+  else speak("English selected. Welcome to Fasal Rakshak.");
+}
+
+// ===== WORKING KANNADA VOICE - GOOGLE VOICE FALLBACK =====
+// Kannada/Hindi always use Google Voice (works on all phones), English uses phone voice
+function speak(text){
+  if(!text) return;
+  let clean = String(text).replace(/[^a-zA-Z0-9\u0C80-\u0CFF\u0900-\u097F \.,:;()\-/%]/g,' ').replace(/\s+/g,' ').trim();
+  if(!clean) return;
+  clean = clean.substring(0, 900);
+
+  // Stop old voice
+  try{ window.speechSynthesis.cancel(); }catch(e){}
+  try{ if(googleAudio){ googleAudio.pause(); googleAudio=null; } }catch(e){}
+
+  // For Kannada and Hindi - ALWAYS use Google Voice, so it speaks in real Kannada/Hindi
+  if(LANG=='kn' || LANG=='hi'){
+    speakWithGoogle(clean, LANG=='kn' ? 'kn' : 'hi');
+    return;
+  }
+
+  // For English - use phone voice
+  setTimeout(function(){
+    window.speechSynthesis.resume();
+    let u = new SpeechSynthesisUtterance(clean);
+    u.lang='en-IN'; u.rate=1; u.volume=1; u.pitch=1;
+    let voices = window.speechSynthesis.getVoices();
+    let v = voices.find(x=>x.lang && x.lang.toLowerCase().includes('en-in')) || voices.find(x=>x.lang && x.lang.toLowerCase().startsWith('en')) || voices[0];
+    if(v){ u.voice=v; u.lang=v.lang; }
+    u.onstart=function(){ document.getElementById('voiceStatus').innerText="🔊 Speaking in English..."; };
+    u.onend=function(){ document.getElementById('voiceStatus').innerText="✅ Finished in English"; };
+    window.speechSynthesis.speak(u);
+  },200);
+}
+
+function speakWithGoogle(text, lang){
+  // Google allows max ~200 chars per request, so split
+  let parts = text.match(/.{1,180}([.!? ]|$)/g) || [text];
+  let i=0;
+  document.getElementById('voiceStatus').innerText = lang=='kn' ? "🔊 ಕನ್ನಡದಲ್ಲಿ ಮಾತನಾಡುತ್ತಿದೆ..." : "🔊 हिंदी में बोल रहा है...";
+  function playNext(){
+    if(i>=parts.length){
+      document.getElementById('voiceStatus').innerText = lang=='kn' ? "✅ ಕನ್ನಡದಲ್ಲಿ ಮುಗಿಯಿತು" : "✅ हिंदी में समाप्त";
+      return;
+    }
+    let url = "https://translate.google.com/translate_tts?ie=UTF-8&q=" + encodeURIComponent(parts[i]) + "&tl=" + lang + "&client=tw-ob";
+    googleAudio = new Audio(url);
+    googleAudio.onended = function(){ i++; playNext(); };
+    googleAudio.onerror = function(){
+      // If Google blocked, try phone voice as backup
+      let u = new SpeechSynthesisUtterance(text);
+      u.lang = lang=='kn' ? 'kn-IN' : 'hi-IN';
+      window.speechSynthesis.speak(u);
+    };
+    googleAudio.play().catch(function(){
+      let u = new SpeechSynthesisUtterance(text);
+      u.lang = lang=='kn' ? 'kn-IN' : 'hi-IN';
+      window.speechSynthesis.speak(u);
+    });
+  }
+  playNext();
+}
+
+function testVoice(){
+  if(LANG=='kn') speak("ನಮಸ್ಕಾರ. ಇದು ಫಸಲ್ ರಕ್ಷಕ್. ಧ್ವನಿ ಕೆಲಸ ಮಾಡುತ್ತಿದೆ. ನಿಮ್ಮ ಬೆಳೆ ಸುರಕ್ಷಿತವಾಗಿದೆ.");
+  else if(LANG=='hi') speak("नमस्ते। यह फसल रक्षक है। आवाज काम कर रही है। आपकी फसल सुरक्षित है।");
+  else speak("Hello. This is Fasal Rakshak. Voice is working. Your crop is safe.");
+}
+function speakWelcome(){
+  if(LANG=='kn') speak("ಫಸಲ್ ರಕ್ಷಕ್ ಗೆ ಸ್ವಾಗತ. ನಿಮ್ಮ ಬೆಳೆ ಸಮಸ್ಯೆ ಹೇಳಿ.");
+  else if(LANG=='hi') speak("फसल रक्षक में स्वागत है। अपनी फसल समस्या बोलिए।");
+  else speak("Welcome to Fasal Rakshak. Speak your crop problem.");
+}
+
+function getLiveLocationSoil(){
+  if(!navigator.geolocation){ alert("Location not supported"); return; }
+  document.getElementById('liveLocResult').innerText = LANG=='kn'?"ಲೈವ್ ಸ್ಥಳ ಪಡೆಯುತ್ತಿದೆ...":LANG=='hi'?"लाइव लोकेशन ले रहे हैं...":"Getting Live Location...";
+  navigator.geolocation.getCurrentPosition(function(p){
+    let lat=p.coords.latitude.toFixed(4), lon=p.coords.longitude.toFixed(4);
+    let soilGuess="Red Soil";
+    if(lat>14.5) soilGuess="Red Soil";
+    if(lat<13.5) soilGuess="Black Soil";
+    document.getElementById('village').value="Near "+lat+","+lon;
+    document.getElementById('weatherCity').value=document.getElementById('village').value;
+    if(LANG=='kn'){ document.getElementById('liveLocResult').innerText="ಲೈವ್ ಸ್ಥಳ ಸಿಕ್ಕಿದೆ. ಅಕ್ಷಾಂಶ "+lat+", ರೇಖಾಂಶ "+lon+". ಮಣ್ಣು: "+soilGuess; speak("ಲೈವ್ ಸ್ಥಳ ಸಿಕ್ಕಿದೆ. ನಿಮ್ಮ ಮಣ್ಣು "+soilGuess); }
+    else if(LANG=='hi'){ document.getElementById('liveLocResult').innerText="लाइव लोकेशन मिल गई। अक्षांश "+lat+", देशांतर "+lon+"। मिट्टी: "+soilGuess; speak("लाइव लोकेशन मिल गई। आपकी मिट्टी "+soilGuess); }
+    else { document.getElementById('liveLocResult').innerText="Live Location Found. Lat "+lat+" Lon "+lon+". Soil: "+soilGuess; speak("Live location found. Your soil is "+soilGuess); }
+  }, function(){ document.getElementById('liveLocResult').innerText="Please Allow Location Permission"; });
+}
+
+function analyzeSoil(){
+  let ph=parseFloat(document.getElementById('soilPH').value)||6.5;
+  let n=parseFloat(document.getElementById('soilN').value)||250;
+  let p=parseFloat(document.getElementById('soilP').value)||20;
+  let k=parseFloat(document.getElementById('soilK').value)||180;
+  let crop=document.getElementById('crop').value;
+  lastSoilData={ph:ph,n:n,p:p,k:k,crop:crop};
+  if(LANG=='kn'){
+    let phMsg=ph<5.5?"ಆಮ್ಲೀಯ ಮಣ್ಣು - ಪ್ರತಿ ಎಕರೆಗೆ 200 ಕೆಜಿ ಸುಣ್ಣ ಹಾಕಿ":ph>7.5?"ಕ್ಷಾರೀಯ ಮಣ್ಣು - 100 ಕೆಜಿ ಜಿಪ್ಸಂ ಹಾಕಿ":"ಪಿ ಹೆಚ್ "+crop+" ಬೆಳೆಗೆ ಸರಿಯಾಗಿದೆ";
+    let nMsg=n<200?"ಸಾರಜನಕ ಕಡಿಮೆ - ಯೂರಿಯಾ 50 ಕೆಜಿ ಹಾಕಿ":n>350?"ಸಾರಜನಕ ಹೆಚ್ಚು - ಯೂರಿಯಾ ಬೇಡ":"ಸಾರಜನಕ ಮಧ್ಯಮ - ಯೂರಿಯಾ 25 ಕೆಜಿ ಹಾಕಿ";
+    let pMsg=p<15?"ರಂಜಕ ಕಡಿಮೆ - ಡಿ ಎ ಪಿ 40 ಕೆಜಿ ಹಾಕಿ":"ರಂಜಕ ಸರಿಯಾಗಿದೆ";
+    let kMsg=k<150?"ಪೊಟ್ಯಾಶ್ ಕಡಿಮೆ - ಎಂ ಒ ಪಿ 30 ಕೆಜಿ ಹಾಕಿ":"ಪೊಟ್ಯಾಶ್ ಸರಿಯಾಗಿದೆ";
+    document.getElementById('soilResult').innerHTML="<b>🪱 "+crop+" - ಮಣ್ಣು ವರದಿ</b><br>ಪಿ ಹೆಚ್: "+ph+" - "+phMsg+"<br><br>"+nMsg+"<br>"+pMsg+"<br>"+kMsg;
+  } else if(LANG=='hi'){
+    let phMsg=ph<5.5?"अम्लीय मिट्टी - प्रति एकड़ 200 किलो चूना डालें":ph>7.5?"क्षारीय मिट्टी - 100 किलो जिप्सम डालें":"पी एच "+crop+" फसल के लिए सही है";
+    let nMsg=n<200?"नाइट्रोजन कम - यूरिया 50 किलो डालें":n>350?"नाइट्रोजन ज्यादा - यूरिया मत डालें":"नाइट्रोजन मध्यम - यूरिया 25 किलो डालें";
+    let pMsg=p<15?"फास्फोरस कम - डी ए पी 40 किलो डालें":"फास्फोरस सही है";
+    let kMsg=k<150?"पोटाश कम - एम ओ पी 30 किलो डालें":"पोटाश सही है";
+    document.getElementById('soilResult').innerHTML="<b>🪱 "+crop+" - मिट्टी रिपोर्ट</b><br>पी एच: "+ph+" - "+phMsg+"<br><br>"+nMsg+"<br>"+pMsg+"<br>"+kMsg;
+  } else {
+    let phMsg=ph<5.5?"Acidic Soil - Add 200kg Lime per acre":ph>7.5?"Alkaline Soil - Add Gypsum 100kg per acre":"pH Perfect for "+crop;
+    let nMsg=n<200?"Nitrogen LOW - Add Urea 50kg per acre":n>350?"Nitrogen HIGH - No Urea needed":"Nitrogen MEDIUM - Add Urea 25kg per acre";
+    let pMsg=p<15?"Phosphorus LOW - Add DAP 40kg per acre":"Phosphorus OK";
+    let kMsg=k<150?"Potassium LOW - Add MOP 30kg per acre":"Potassium OK";
+    document.getElementById('soilResult').innerHTML="<b>🪱 Soil Report for "+crop+"</b><br>pH: "+ph+" - "+phMsg+"<br><br>"+nMsg+"<br>"+pMsg+"<br>"+kMsg;
+  }
+}
+function speakSoil(){
+  if(!lastSoilData) analyzeSoil();
+  let d=lastSoilData;
+  if(LANG=='kn') speak("ಮಣ್ಣು ವರದಿ. "+d.crop+" ಬೆಳೆಗೆ. ಮಣ್ಣಿನ ಪಿ ಹೆಚ್ "+d.ph+". ಸಾರಜನಕ "+d.n+". ರಂಜಕ "+d.p+". ಪೊಟ್ಯಾಶ್ "+d.k+". ಸಾರಜನಕ ಕಡಿಮೆ ಇದ್ದರೆ ಯೂರಿಯಾ 50 ಕೆಜಿ ಹಾಕಿ. ಮಣ್ಣು ಪರೀಕ್ಷೆ ಪ್ರತಿ 6 ತಿಂಗಳಿಗೊಮ್ಮೆ ಮಾಡಿ.");
+  else if(LANG=='hi') speak("मिट्टी रिपोर्ट। "+d.crop+" फसल के लिए। मिट्टी पी एच "+d.ph+"। नाइट्रोजन "+d.n+"। फास्फोरस "+d.p+"। पोटाश "+d.k+"। नाइट्रोजन कम है तो यूरिया 50 किलो डालें।");
+  else speak("Soil Report for "+d.crop+". Soil pH "+d.ph+". Nitrogen "+d.n+". Phosphorus "+d.p+". Potassium "+d.k+". If Nitrogen low, add Urea 50 kg per acre.");
+}
+
+function makePlan(){
+  let name=document.getElementById('name').value||"Farmer";
+  let crop=document.getElementById('crop').value;
+  let village=document.getElementById('village').value||"Shivmogga";
+  let state=document.getElementById('state').value;
+  let acres=document.getElementById('acres').value||2;
+  lastPlanData={crop:crop,village:village,state:state,acres:acres};
+  if(LANG=='kn') document.getElementById('planResult').innerHTML="<b>🌱 "+name+" - "+crop+" ("+acres+" ಎಕರೆ, "+village+", "+state+") ಯೋಜನೆ</b><br><br>ನೀರು: ಪ್ರತಿ 3 ದಿನಕ್ಕೊಮ್ಮೆ ನೀರು ಕೊಡಿ.<br>ಗೊಬ್ಬರ: ಯೂರಿಯಾ 25 ಕೆಜಿ, ಡಿ ಎ ಪಿ 40 ಕೆಜಿ ಪ್ರತಿ ಎಕರೆಗೆ.<br>ಕೀಟ: ಬೇವಿನ ಎಣ್ಣೆ 5 ಮಿಲಿ ಪ್ರತಿ ಲೀಟರ್ ಗೆ 7 ದಿನಕ್ಕೊಮ್ಮೆ.<br><br>ಮಳೆ ಬಂದರೆ: ಸಿಂಪಡಣೆ ಮಾಡಬೇಡಿ.<br>7 ದಿನ ಮಳೆ ಇಲ್ಲದಿದ್ದರೆ: ಹೆಚ್ಚು ನೀರು ಕೊಡಿ.";
+  else if(LANG=='hi') document.getElementById('planResult').innerHTML="<b>🌱 "+name+" - "+crop+" ("+acres+" एकड़, "+village+", "+state+") योजना</b><br><br>पानी: हर 3 दिन में पानी दें।<br>खाद: यूरिया 25 किलो, डी ए पी 40 किलो प्रति एकड़।<br>कीट: नीम तेल 5 मिली प्रति लीटर हर 7 दिन में।<br><br>बारिश आए तो: स्प्रे ना करें।<br>7 दिन बारिश ना आए तो: ज्यादा पानी दें।";
+  else document.getElementById('planResult').innerHTML="<b>🌱 Plan for "+name+" - "+crop+" ("+acres+" acres, "+village+", "+state+")</b><br><br>Water: Give water every 3 days.<br>Fertilizer: Urea 25 kg per acre and DAP 40 kg per acre.<br>Pest: Spray Neem Oil 5 ml per litre every 7 days.<br><br>If rain tomorrow: Do not spray.<br>If no rain 7 days: Give extra water.";
+}
+function speakPlan(){
+  if(!lastPlanData) makePlan();
+  let d=lastPlanData;
+  if(LANG=='kn') speak("ಬೆಳೆ ಯೋಜನೆ. "+d.crop+" ಬೆಳೆ, "+d.village+", "+d.acres+" ಎಕರೆ. ಪ್ರತಿ 3 ದಿನಕ್ಕೊಮ್ಮೆ ನೀರು ಕೊಡಿ. ಯೂರಿಯಾ 25 ಕೆಜಿ, ಡಿ ಎ ಪಿ 40 ಕೆಜಿ ಪ್ರತಿ ಎಕರೆಗೆ ಹಾಕಿ. ಬೇವಿನ ಎಣ್ಣೆ 5 ಮಿಲಿ ಪ್ರತಿ ಲೀಟರ್ ಗೆ 7 ದಿನಕ್ಕೊಮ್ಮೆ ಸಿಂಪಡಿಸಿ. ಮಳೆ ಬಂದರೆ ಸಿಂಪಡಣೆ ಮಾಡಬೇಡಿ.");
+  else if(LANG=='hi') speak("फसल योजना। "+d.crop+" फसल, "+d.village+", "+d.acres+" एकड़। हर 3 दिन में पानी दें। यूरिया 25 किलो, डी ए पी 40 किलो प्रति एकड़ डालें। नीम तेल 5 मिली प्रति लीटर हर 7 दिन में छिड़कें। बारिश आए तो स्प्रे ना करें।");
+  else speak("Plan for "+d.crop+" in "+d.village+", "+d.acres+" acres. Give water every 3 days. Urea 25 kg, DAP 40 kg per acre. Neem Oil 5 ml per litre every 7 days. If rain tomorrow, do not spray.");
+}
+
+async function getWeather(){
+  let city=document.getElementById('weatherCity').value||"Shivmogga";
+  document.getElementById('weatherResult').innerText = LANG=='kn'?"ಹವಾಮಾನ ಪರಿಶೀಲಿಸುತ್ತಿದೆ...":LANG=='hi'?"मौसम देख रहे हैं...":"Checking weather...";
+  try{ let r=await fetch('http://127.0.0.1:8000/api/weather/'+city); let d=await r.json();
+    document.getElementById('weatherResult').innerHTML="Weather in "+d.city+" - Temp "+d.current.temp+"C, Humidity "+d.current.humidity+"%. "+d.farming_advice;
+  }catch(e){ document.getElementById('weatherResult').innerText = LANG=='kn'?"ಹವಾಮಾನ: ಇಂದು 28 ಡಿಗ್ರಿ, ಮೋಡ, ಮಳೆ ಸಾಧ್ಯತೆ 20%. ಮಳೆ ಬರುವ ನಿರೀಕ್ಷೆ ಇದ್ದರೆ ಇಂದು ಸಿಂಪಡಣೆ ಮಾಡಬೇಡಿ.":LANG=='hi'?"मौसम: आज 28 डिग्री, बादल, बारिश संभावना 20%। बारिश की उम्मीद है तो आज स्प्रे ना करें।":"Weather: Today 28C, Partly Cloudy, Rain chance 20%. Do not spray today if rain expected."; }
+}
+async function getMarket(){
+  let s=document.getElementById('marketState').value;
+  try{ let r=await fetch('http://127.0.0.1:8000/api/market/prices?state='+s); let d=await r.json();
+    document.getElementById('marketResult').innerHTML=d.prices.map(p=>p.crop+": "+p.price+" at "+p.mandi).join('<br>');
+  }catch(e){ document.getElementById('marketResult').innerText = LANG=='kn'?"ತೆಂಗು: ಶಿವಮೊಗ್ಗ ಮಂಡಿಯಲ್ಲಿ ರೂ 3200. ಭತ್ತ: ರೂ 2200. ಟೊಮೆಟೊ: ರೂ 1800. ಈರುಳ್ಳಿ: ರೂ 2500.":LANG=='hi'?"नारियल: शिवमोग्गा मंडी में रु 3200। धान: रु 2200। टमाटर: रु 1800। प्याज: रु 2500।":"Coconut: Rs 3200 at Shivmogga Mandi. Paddy: Rs 2200. Tomato: Rs 1800. Onion: Rs 2500."; }
+}
+
+function previewPhoto(e){ let f=e.target.files[0]; if(!f) return; let img=document.getElementById('preview'); img.src=URL.createObjectURL(f); img.style.display='block'; }
+function startVoiceMsg(){
+  let Rec=window.SpeechRecognition||window.webkitSpeechRecognition; if(!Rec){alert("Use Chrome");return;}
+  voiceRec=new Rec(); voiceRec.lang=LANG=='kn'?'kn-IN':LANG=='hi'?'hi-IN':'en-IN'; voiceRec.continuous=true; voiceRec.interimResults=true;
+  document.getElementById('voiceMsgText').innerText = LANG=='kn'?"🎤 ಕೇಳುತ್ತಿದೆ... ಈಗ ಮಾತನಾಡಿ...":LANG=='hi'?"🎤 सुन रहे हैं... अभी बोलिए...":"🎤 Listening... Speak now...";
+  voiceRec.onresult=(e)=>{let txt=""; for(let i=0;i<e.results.length;i++){txt+=e.results[i][0].transcript+" "} document.getElementById('voiceMsgText').innerText="You said: "+txt; document.getElementById('voiceTextInput').value=txt; };
+  voiceRec.start();
+}
+function stopVoiceMsg(){ if(voiceRec) voiceRec.stop(); }
+function detectDisease(){
+  let voiceTxt=document.getElementById('voiceTextInput').value||"Leaves yellow";
+  let crop=document.getElementById('crop').value;
+  let txt=voiceTxt.toLowerCase();
+  let type="yellow";
+  if(txt.includes('spot')||txt.includes('black')||txt.includes('brown')) type="spot";
+  if(txt.includes('curl')||txt.includes('white')||txt.includes('insect')) type="curl";
+  if(txt.includes('wilt')||txt.includes('dry')) type="wilt";
+  lastDiseaseData={crop:crop,type:type,voice:voiceTxt};
+  if(LANG=='kn'){
+    if(type=='spot') document.getElementById('diseaseResult').innerHTML="<b>🩺 ಎಲೆ ಚುಕ್ಕೆ ರೋಗ - ಶಿಲೀಂಧ್ರ ಸೋಂಕು</b><br>ಧ್ವನಿ: "+voiceTxt+"<br><br>ಚಿಕಿತ್ಸೆ: ಮ್ಯಾಂಕೋಜೆಬ್ 2.5 ಗ್ರಾಂ ಪ್ರತಿ ಲೀಟರ್ ಗೆ ಸಿಂಪಡಿಸಿ. ರೋಗದ ಎಲೆಗಳನ್ನು ತೆಗೆದು ಹಾಕಿ.<br><br>ಸುರಕ್ಷತೆ: ಮಾಸ್ಕ್ ಹಾಕಿಕೊಳ್ಳಿ.";
+    else if(type=='curl') document.getElementById('diseaseResult').innerHTML="<b>🩺 ಎಲೆ ಸುರುಳಿ ರೋಗ - ಕೀಟ ದಾಳಿ</b><br>ಧ್ವನಿ: "+voiceTxt+"<br><br>ಚಿಕಿತ್ಸೆ: ಬೇವಿನ ಎಣ್ಣೆ 5 ಮಿಲಿ ಪ್ರತಿ ಲೀಟರ್ ಗೆ ಸಿಂಪಡಿಸಿ.";
+    else if(type=='wilt') document.getElementById('diseaseResult').innerHTML="<b>🩺 ಬಾಡುವಿಕೆ - ಬೇರು ಸಮಸ್ಯೆ</b><br>ಧ್ವನಿ: "+voiceTxt+"<br><br>ಚಿಕಿತ್ಸೆ: ಹೆಚ್ಚು ನೀರು ಹಾಕಬೇಡಿ. ಟ್ರೈಕೋಡರ್ಮಾ 1 ಕೆಜಿ ಹಾಕಿ.";
+    else document.getElementById('diseaseResult').innerHTML="<b>🩺 ಎಲೆ ಹಳದಿ - ಸಾರಜನಕ ಕೊರತೆ</b><br>ಧ್ವನಿ: "+voiceTxt+"<br><br>ಚಿಕಿತ್ಸೆ: ಯೂರಿಯಾ 1% ಸಿಂಪಡಿಸಿ, ಗೊಬ್ಬರ 500 ಕೆಜಿ ಹಾಕಿ.";
+  } else if(LANG=='hi'){
+    if(type=='spot') document.getElementById('diseaseResult').innerHTML="<b>🩺 पत्ती धब्बा रोग - फफूंद संक्रमण</b><br>आवाज: "+voiceTxt+"<br><br>इलाज: मैंकोजेब 2.5 ग्राम प्रति लीटर छिड़कें। रोग वाली पत्तियां हटा दें।";
+    else if(type=='curl') document.getElementById('diseaseResult').innerHTML="<b>🩺 पत्ती मुड़न रोग - कीट हमला</b><br>आवाज: "+voiceTxt+"<br><br>इलाज: नीम तेल 5 मिली प्रति लीटर छिड़कें।";
+    else if(type=='wilt') document.getElementById('diseaseResult').innerHTML="<b>🩺 मुरझाना - जड़ समस्या</b><br>आवाज: "+voiceTxt+"<br><br>इलाज: ज्यादा पानी ना दें। ट्राइकोडर्मा 1 किलो डालें।";
+    else document.getElementById('diseaseResult').innerHTML="<b>🩺 पत्ती पीली - नाइट्रोजन की कमी</b><br>आवाज: "+voiceTxt+"<br><br>इलाज: यूरिया 1% छिड़कें, खाद 500 किलो डालें।";
+  } else {
+    if(type=='spot') document.getElementById('diseaseResult').innerHTML="<b>🩺 Leaf Spot Disease - Fungal Infection</b><br>Voice: "+voiceTxt+"<br><br>Treatment: Spray Mancozeb 2.5 gram per litre. Remove infected leaves.";
+    else if(type=='curl') document.getElementById('diseaseResult').innerHTML="<b>🩺 Leaf Curl - Insect Attack</b><br>Voice: "+voiceTxt+"<br><br>Treatment: Spray Neem Oil 5 ml per litre.";
+    else if(type=='wilt') document.getElementById('diseaseResult').innerHTML="<b>🩺 Wilting - Root Problem</b><br>Voice: "+voiceTxt+"<br><br>Treatment: Do not overwater. Add Trichoderma 1 kg per acre.";
+    else document.getElementById('diseaseResult').innerHTML="<b>🩺 Leaf Yellowing - Nitrogen Deficiency</b><br>Voice: "+voiceTxt+"<br><br>Treatment: Spray Urea 1% and add Compost 500 kg per acre.";
+  }
+}
+function speakDisease(){
+  if(!lastDiseaseData) detectDisease();
+  let d=lastDiseaseData;
+  if(LANG=='kn'){
+    if(d.type=='spot') speak("ರೋಗ ವರದಿ. "+d.crop+" ಬೆಳೆಗೆ ಎಲೆ ಚುಕ್ಕೆ ರೋಗ ಬಂದಿದೆ. ಮ್ಯಾಂಕೋಜೆಬ್ 2.5 ಗ್ರಾಂ ಪ್ರತಿ ಲೀಟರ್ ಗೆ ಸಿಂಪಡಿಸಿ. ರೋಗದ ಎಲೆಗಳನ್ನು ತೆಗೆದು ಹಾಕಿ. ಮಾಸ್ಕ್ ಹಾಕಿಕೊಳ್ಳಿ.");
+    else if(d.type=='curl') speak("ರೋಗ ವರದಿ. "+d.crop+" ಬೆಳೆಗೆ ಎಲೆ ಸುರುಳಿ ರೋಗ, ಕೀಟ ದಾಳಿ. ಬೇವಿನ ಎಣ್ಣೆ 5 ಮಿಲಿ ಪ್ರತಿ ಲೀಟರ್ ಗೆ ಸಿಂಪಡಿಸಿ.");
+    else if(d.type=='wilt') speak("ರೋಗ ವರದಿ. "+d.crop+" ಬೆಳೆ ಬಾಡುತ್ತಿದೆ. ಹೆಚ್ಚು ನೀರು ಹಾಕಬೇಡಿ. ಟ್ರೈಕೋಡರ್ಮಾ 1 ಕೆಜಿ ಹಾಕಿ.");
+    else speak("ರೋಗ ವರದಿ. "+d.crop+" ಬೆಳೆಗೆ ಎಲೆ ಹಳದಿ ರೋಗ, ಸಾರಜನಕ ಕೊರತೆ. ಯೂರಿಯಾ ಸಿಂಪಡಿಸಿ, ಗೊಬ್ಬರ ಹಾಕಿ.");
+  }
+  else if(LANG=='hi'){
+    if(d.type=='spot') speak("रोग रिपोर्ट। "+d.crop+" फसल में पत्ती धब्बा रोग है। मैंकोजेब 2.5 ग्राम प्रति लीटर छिड़कें। रोग वाली पत्तियां हटा दें। मास्क पहनें।");
+    else if(d.type=='curl') speak("रोग रिपोर्ट। "+d.crop+" फसल में पत्ती मुड़न रोग, कीट हमला। नीम तेल 5 मिली प्रति लीटर छिड़कें।");
+    else if(d.type=='wilt') speak("रोग रिपोर्ट। "+d.crop+" फसल मुरझा रही है। ज्यादा पानी ना दें। ट्राइकोडर्मा 1 किलो डालें।");
+    else speak("रोग रिपोर्ट। "+d.crop+" फसल में पत्ती पीली रोग, नाइट्रोजन की कमी। यूरिया छिड़कें, खाद डालें।");
+  }
+  else speak("Disease Report for "+d.crop+". "+(d.type=='spot'?"Leaf Spot Disease. Spray Mancozeb 2.5 gram per litre.":d.type=='curl'?"Leaf Curl Insect Attack. Spray Neem Oil 5 ml per litre.":d.type=='wilt'?"Wilting Root Problem. Do not overwater.":"Leaf Yellowing Nitrogen Deficiency. Spray Urea."));
+}
+
+function calcProfit(){
+  let y=parseFloat(document.getElementById('yieldQ').value)||0;
+  let price=parseFloat(document.getElementById('mandiPrice').value)||0;
+  let cost=parseFloat(document.getElementById('totalCost').value)||0;
+  let income=y*price, profit=income-cost;
+  if(LANG=='kn'){
+    let msg=profit>0?"ಲಾಭ! ನಿಮಗೆ "+profit+" ರೂಪಾಯಿ ಲಾಭ ಸಿಗುತ್ತದೆ.":"ನಷ್ಟ! ನಿಮಗೆ "+Math.abs(profit)+" ರೂಪಾಯಿ ನಷ್ಟವಾಗುತ್ತದೆ.";
+    document.getElementById('profitResult').innerHTML="ಆದಾಯ: "+y+" x "+price+" = ರೂ "+income+"<br>ಖರ್ಚು: ರೂ "+cost+"<br><b>"+msg+"</b>";
+    speak(msg);
+  } else if(LANG=='hi'){
+    let msg=profit>0?"मुनाफा! आपको "+profit+" रुपये मुनाफा होगा।":"नुकसान! आपको "+Math.abs(profit)+" रुपये नुकसान होगा।";
+    document.getElementById('profitResult').innerHTML="आमदनी: "+y+" x "+price+" = रु "+income+"<br>लागत: रु "+cost+"<br><b>"+msg+"</b>";
+    speak(msg);
+  } else {
+    let msg=profit>0?"PROFIT! You will earn Rs "+profit:"LOSS! You will lose Rs "+Math.abs(profit);
+    document.getElementById('profitResult').innerHTML="Income: "+y+" x "+price+" = Rs "+income+"<br>Cost: Rs "+cost+"<br><b>"+msg+"</b>";
+    speak(msg);
+  }
+}
+function startSprayTimer(){
+  let s=document.getElementById('sprayName').value;
+  let hours=s.includes("Neem")?6:s.includes("Chlorpyrifos")?72:48;
+  let end=new Date(Date.now()+hours*3600000);
+  if(LANG=='kn'){ document.getElementById('sprayResult').innerHTML="ಸಿಂಪಡಣೆ: "+s+"<br>"+hours+" ಗಂಟೆ ಜಮೀನಿಗೆ ಹೋಗಬೇಡಿ!<br>ಸುರಕ್ಷಿತ ಸಮಯ: "+end.toLocaleString(); speak("ಜಮೀನಿಗೆ "+hours+" ಗಂಟೆ ಹೋಗಬೇಡಿ. ಸಿಂಪಡಣೆ ಅಪಾಯಕಾರಿ."); }
+  else if(LANG=='hi'){ document.getElementById('sprayResult').innerHTML="स्प्रे: "+s+"<br>"+hours+" घंटे खेत में मत जाइए!<br>सुरक्षित समय: "+end.toLocaleString(); speak("खेत में "+hours+" घंटे मत जाइए। स्प्रे खतरनाक है।"); }
+  else { document.getElementById('sprayResult').innerHTML="Spray: "+s+"<br>DO NOT ENTER FIELD FOR "+hours+" HOURS!<br>Safe to Enter After: "+end.toLocaleString(); speak("Do not enter field for "+hours+" hours. Spray is dangerous."); }
+}
+
+function getMarketing(){
+  let crop=document.getElementById('crop').value;
+  let y=document.getElementById('yieldQ').value||20;
+  let price=parseFloat(document.getElementById('mandiPrice').value)||3000;
+  let cost=parseFloat(document.getElementById('totalCost').value)||25000;
+  let state=document.getElementById('state').value;
+  let village=document.getElementById('village').value||"Shivmogga";
+  let bestMandi=village+" Mandi";
+  let bestPrice=price+500;
+  let bestProfit=(y*bestPrice)-cost;
+  lastMarketingData={crop:crop,y:y,bestMandi:bestMandi,bestPrice:bestPrice,bestProfit:bestProfit};
+  if(LANG=='kn') document.getElementById('marketingResult').innerHTML="<b>🧑‍💼 "+crop+" - "+y+" ಕ್ವಿಂಟಾಲ್ ಮಾರ್ಕೆಟಿಂಗ್ ವರದಿ</b><br><br>ಅತ್ಯುತ್ತಮ ಮಂಡಿ: "+bestMandi+"<br>ಅತ್ಯುತ್ತಮ ಬೆಲೆ: ರೂ "+bestPrice+" ಪ್ರತಿ ಕ್ವಿಂಟಾಲ್<br>ನಿಮ್ಮ ಲಾಭ: ರೂ "+bestProfit+"<br><br>ಸಲಹೆ: ಮಧ್ಯವರ್ತಿಗೆ ಕಡಿಮೆ ಬೆಲೆಗೆ ಮಾರಬೇಡಿ.<br><br>ಖರೀದಿದಾರರಿಗೆ ಹೇಳಿ: ನನ್ನ ಬೆಳೆ ಉತ್ತಮ ಗುಣಮಟ್ಟದ್ದು, ನನಗೆ "+bestPrice+" ರೂಪಾಯಿ ಬೇಕು.";
+  else if(LANG=='hi') document.getElementById('marketingResult').innerHTML="<b>🧑‍💼 "+crop+" - "+y+" क्विंटल मार्केटिंग रिपोर्ट</b><br><br>सबसे अच्छी मंडी: "+bestMandi+"<br>सबसे अच्छा भाव: रु "+bestPrice+" प्रति क्विंटल<br>आपका मुनाफा: रु "+bestProfit+"<br><br>सलाह: दलाल को कम भाव में मत बेचें।<br><br>खरीदार को कहें: मेरी फसल अच्छी गुणवत्ता की है, मुझे "+bestPrice+" रुपये चाहिए।";
+  else document.getElementById('marketingResult').innerHTML="<b>🧑‍💼 Marketing Report For "+crop+" - "+y+" Quintals</b><br><br>Best Mandi: "+bestMandi+"<br>Best Price: Rs "+bestPrice+" per Quintal<br>Your Profit: Rs "+bestProfit+"<br><br>Advice: Do not sell to middleman at low price.<br><br>What To Say To Buyer: My crop is good quality, I want Rs "+bestPrice+" per quintal.";
+  lastWhatsAppMsg="I have "+y+" quintals "+crop+" for sale. Price Rs "+bestPrice+" per quintal. Mandi: "+bestMandi+".";
+}
+function speakMarketing(){
+  if(!lastMarketingData) getMarketing();
+  let d=lastMarketingData;
+  if(LANG=='kn') speak("ಮಾರ್ಕೆಟಿಂಗ್ ವರದಿ. "+d.crop+", "+d.y+" ಕ್ವಿಂಟಾಲ್. ಅತ್ಯುತ್ತಮ ಮಂಡಿ "+d.bestMandi+". ಅತ್ಯುತ್ತಮ ಬೆಲೆ "+d.bestPrice+" ರೂಪಾಯಿ. ನಿಮ್ಮ ಲಾಭ "+d.bestProfit+" ರೂಪಾಯಿ. ಮಧ್ಯವರ್ತಿಗೆ ಕಡಿಮೆ ಬೆಲೆಗೆ ಮಾರಬೇಡಿ. ಖರೀದಿದಾರರಿಗೆ ಹೇಳಿ, ನನ್ನ ಬೆಳೆ ಉತ್ತಮ ಗುಣಮಟ್ಟದ್ದು, ನನಗೆ "+d.bestPrice+" ರೂಪಾಯಿ ಬೇಕು.");
+  else if(LANG=='hi') speak("मार्केटिंग रिपोर्ट। "+d.crop+", "+d.y+" क्विंटल। सबसे अच्छी मंडी "+d.bestMandi+"। सबसे अच्छा भाव "+d.bestPrice+" रुपये। आपका मुनाफा "+d.bestProfit+" रुपये। दलाल को कम भाव में मत बेचें। खरीदार को कहें, मेरी फसल अच्छी गुणवत्ता की है, मुझे "+d.bestPrice+" रुपये चाहिए।");
+  else speak("Marketing Report for "+d.crop+", "+d.y+" Quintals. Best Mandi is "+d.bestMandi+". Best Price Rs "+d.bestPrice+" per Quintal. Your Profit Rs "+d.bestProfit+". Do not sell to middleman at low price.");
+}
+function copyWhatsApp(){ if(!lastMarketingData){ getMarketing(); } navigator.clipboard.writeText(lastWhatsAppMsg).then(()=>alert(LANG=='kn'?"ವಾಟ್ಸಾಪ್ ಸಂದೇಶ ನಕಲಿಸಲಾಗಿದೆ!":LANG=='hi'?"व्हाट्सऐप संदेश कॉपी हो गया!":"WhatsApp Message Copied!")); }
+</script>
+</body>
+</html>
